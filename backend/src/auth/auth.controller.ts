@@ -15,7 +15,7 @@ export class AuthController {
     const payload = await this.authService.userLogin({ password, username });
 
     this.logger.log(
-      `User login payload sent to frontend: ${JSON.stringify(payload)}`,
+      `User login payload sent to frontend for user: ${username}`,
     );
 
     return payload;
@@ -40,7 +40,7 @@ export class AuthController {
     const payload = await this.authService.customerLogin({ email, password });
 
     this.logger.log(
-      `Customer login payload sent to frontend: ${JSON.stringify(payload)}`,
+      `Customer login payload sent to frontend for customer: ${email}`,
     );
 
     return payload;
