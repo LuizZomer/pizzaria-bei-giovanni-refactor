@@ -1,11 +1,15 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { CreateOrderDTO } from './dto/create-order.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { RevenueService } from 'src/revenue/revenue.service';
 import { IOrderList } from './order.gateway';
 
+const ctx = 'order-service';
+
 @Injectable()
 export class OrderService {
+  private readonly logger = new Logger(OrderService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly revenueService: RevenueService,
@@ -13,6 +17,11 @@ export class OrderService {
 
   async createOrder(order: CreateOrderDTO) {
     let value = 0;
+
+    this.logger.log(
+      `Creating order - customerName: ${order.customerName}, customerId: ${order.customerId ?? 'anonymous'}, items: ${order.OrderItems.length}`,
+      ctx,
+    );
 
     if (!order.OrderItems.length)
       throw new BadRequestException('Warenkorb ist leer!');
@@ -34,6 +43,11 @@ export class OrderService {
       },
     });
 
+    this.logger.log(
+      `Order created - orderId: ${newOrder.id}, customerName: ${order.customerName}`,
+      ctx,
+    );
+
     newOrder.OrderItems.map(({ Menu, quantity }) => {
       value += Menu.value * quantity;
     });
@@ -54,6 +68,11 @@ export class OrderService {
         },
       });
     }
+
+    this.logger.log(
+      `Order processing complete - orderId: ${newOrder.id}, totalValue: ${value}`,
+      ctx,
+    );
   }
 
   async FindAllOrder({ revenue, sequence }: IOrderList) {
