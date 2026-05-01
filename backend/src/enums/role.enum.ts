@@ -1,5 +1,1 @@
-export enum Role {
-  ADMIN = 'admin',
-  EMPLOYEE = 'employee',
-  FINANCIAL = 'financial',
-}
+export { Role } from '../shared/enums/role.enum';
