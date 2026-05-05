@@ -1,4 +1,1 @@
-export enum ContactType {
-  PHONE = 'phone',
-  EMAIl = 'email',
-}
+export { ContactType } from '../shared/enums/contactType.enum';
