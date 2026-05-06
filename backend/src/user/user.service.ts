@@ -1,222 +1,46 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import * as bcrypt from 'bcrypt';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { IFindAllParam } from 'src/utils/types';
-import { messageGenerator } from 'src/utils/function';
+import { CreateUserUseCase } from 'src/application/use-cases/user/create-user.use-case';
+import { FindAllUsersUseCase } from 'src/application/use-cases/user/find-all-users.use-case';
+import { FindOneUserUseCase } from 'src/application/use-cases/user/find-one-user.use-case';
+import { UpdateUserUseCase } from 'src/application/use-cases/user/update-user.use-case';
+import { DeleteUserUseCase } from 'src/application/use-cases/user/delete-user.use-case';
 
-interface IFindAllUser extends IFindAllParam {
-  role: string;
+interface IFindAllUser {
+  page: number;
+  take: number;
+  search?: string;
+  role?: string;
 }
-
-type TRole = 'admin' | 'employee' | 'financial';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly createUserUseCase: CreateUserUseCase,
+    private readonly findAllUsersUseCase: FindAllUsersUseCase,
+    private readonly findOneUserUseCase: FindOneUserUseCase,
+    private readonly updateUserUseCase: UpdateUserUseCase,
+    private readonly deleteUserUseCase: DeleteUserUseCase,
+  ) {}
 
-  async create({
-    fullName,
-    idnr,
-    password,
-    role,
-    status,
-    username,
-    function: userFunction,
-    workload,
-  }: CreateUserDto) {
-    if (await this.userNameExist(username))
-      throw new BadRequestException('Benutzername existiert bereits!');
-
-    const encryptedPassword = bcrypt.hashSync(password, await bcrypt.genSalt());
-
-    const data: CreateUserDto = {
-      fullName,
-      idnr,
-      password: encryptedPassword,
-      role,
-      status,
-      username,
-      function: userFunction,
-      workload,
-    };
-
-    await this.prisma.user.create({
-      data: {
-        ...data,
-      },
-    });
-
-    return messageGenerator('create');
+  async create(dto: CreateUserDto) {
+    return this.createUserUseCase.execute(dto);
   }
 
   async findAll({ page, take, search, role }: IFindAllUser) {
-    if (page < 1)
-      throw new BadRequestException('Seite muss größer als Null sein');
-
-    const userTableCount = await this.prisma.user.count({
-      where: {
-        fullName: {
-          contains: search || undefined,
-        },
-        role: {
-          equals: role || undefined,
-        },
-      },
-    });
-
-    const count = Math.ceil(userTableCount / take);
-
-    const users = await this.prisma.user.findMany({
-      select: {
-        Finance: false,
-        fullName: true,
-        id: true,
-        createdAt: true,
-        function: true,
-        idnr: true,
-        lastAccess: true,
-        password: false,
-        Revenue: false,
-        role: true,
-        status: true,
-        updateAt: false,
-        username: true,
-        workload: true,
-      },
-      take,
-      skip: (page - 1) * take,
-      where: {
-        fullName: {
-          contains: search || undefined,
-        },
-        role: {
-          equals: role || undefined,
-        },
-      },
-    });
-
-    return { users, usersCount: count };
+    return this.findAllUsersUseCase.execute({ page, take, search, role });
   }
 
   async findOne(id: string) {
-    await this.exist(id);
-
-    return this.prisma.user.findUnique({
-      select: {
-        fullName: true,
-        createdAt: true,
-        function: true,
-        id: true,
-        idnr: true,
-        lastAccess: true,
-        role: true,
-        status: true,
-        username: true,
-        workload: true,
-      },
-      where: {
-        id,
-      },
-    });
+    return this.findOneUserUseCase.execute(id);
   }
 
-  async update(
-    id: string,
-    {
-      fullName,
-      function: userFunction,
-      idnr,
-      password,
-      role,
-      status,
-      username,
-      workload,
-    }: UpdateUserDto,
-  ) {
-    await this.exist(id);
-
-    const data: UpdateUserDto = {
-      fullName,
-      function: userFunction,
-      idnr,
-      role,
-      status,
-      username,
-      workload,
-    };
-
-    if (password) {
-      const salt = await bcrypt.genSalt();
-      data.password = bcrypt.hashSync(password, salt);
-    }
-
-    await this.prisma.user.update({
-      where: { id },
-      data,
-    });
-
-    return messageGenerator('update');
+  async update(id: string, dto: UpdateUserDto) {
+    return this.updateUserUseCase.execute(id, dto);
   }
 
   async remove(id: string, userId: string) {
-    const forDeleteUser = await this.exist(id);
-
-    if (forDeleteUser.role === 'admin') await this.roleUser('admin');
-
-    if (forDeleteUser.id === userId)
-      throw new BadRequestException(
-        'Sie können Ihr eigenes Konto nicht löschen',
-      );
-
-    await this.prisma.user.delete({
-      where: {
-        id,
-      },
-    });
-
-    return messageGenerator('delete');
-  }
-
-  async roleUser(role: TRole) {
-    const user = await this.prisma.user.count({
-      where: {
-        role,
-      },
-    });
-
-    if (user === 1)
-      throw new BadRequestException(
-        'Muss mindestens einen Superuser enthalten',
-      );
-
-    return true;
-  }
-
-  async userNameExist(username: string) {
-    return this.prisma.user.count({
-      where: {
-        username,
-      },
-    });
-  }
-
-  async exist(id: string) {
-    const user = await this.prisma.user.findFirst({
-      where: {
-        id,
-      },
-    });
-
-    if (user) {
-      return user;
-    }
-
-    throw new NotFoundException('Id não existente');
+    return this.deleteUserUseCase.execute(id, userId);
   }
 }

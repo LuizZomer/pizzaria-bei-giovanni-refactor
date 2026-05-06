@@ -1,5 +1,14 @@
 import { Customer } from '../entities/customer.entity';
 
+export interface CreateCustomerData {
+  fullName: string;
+  email: string;
+  password: string;
+  idnr: string;
+  loyalty_points: number;
+  status: boolean;
+}
+
 export interface FindAllCustomersParams {
   page: number;
   take: number;
@@ -17,6 +26,7 @@ export interface UpdateCustomerData {
 }
 
 export interface ICustomerRepository {
+  create(data: CreateCustomerData): Promise<void>;
   findAll(params: FindAllCustomersParams): Promise<{ customers: Customer[]; customersCount: number }>;
   findOne(id: string): Promise<Customer | null>;
   findByEmail(email: string): Promise<Customer | null>;

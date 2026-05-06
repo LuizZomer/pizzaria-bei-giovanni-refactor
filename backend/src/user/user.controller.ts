@@ -11,14 +11,18 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { User } from '@prisma/client';
 import { Roles } from 'src/decorators/role.decorator';
 import { Role } from 'src/enums/role.enum';
 import { AuthGuard } from 'src/guards/authUser.guard';
 import { RoleGuard } from 'src/guards/role.guard';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { UserService } from './user.service';
+import { CreateUserUseCase } from 'src/application/use-cases/user/create-user.use-case';
+import { FindAllUsersUseCase } from 'src/application/use-cases/user/find-all-users.use-case';
+import { FindOneUserUseCase } from 'src/application/use-cases/user/find-one-user.use-case';
+import { UpdateUserUseCase } from 'src/application/use-cases/user/update-user.use-case';
+import { DeleteUserUseCase } from 'src/application/use-cases/user/delete-user.use-case';
+import { User } from 'src/domain/entities/user.entity';
 
 interface IReq {
   user: User;
@@ -28,11 +32,17 @@ interface IReq {
 @UseGuards(AuthGuard, RoleGuard)
 @Controller('user')
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly createUserUseCase: CreateUserUseCase,
+    private readonly findAllUsersUseCase: FindAllUsersUseCase,
+    private readonly findOneUserUseCase: FindOneUserUseCase,
+    private readonly updateUserUseCase: UpdateUserUseCase,
+    private readonly deleteUserUseCase: DeleteUserUseCase,
+  ) {}
 
   @Post()
   create(@Body() user: CreateUserDto) {
-    return this.userService.create(user);
+    return this.createUserUseCase.execute(user);
   }
 
   @Get()
@@ -42,23 +52,23 @@ export class UserController {
     @Query('search') search: string,
     @Query('role') role: string,
   ) {
-    return this.userService.findAll({ take, page, search, role });
+    return this.findAllUsersUseCase.execute({ take, page, search, role });
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.userService.findOne(id);
+    return this.findOneUserUseCase.execute(id);
   }
 
   @Put(':id')
   update(@Param('id') id: string, @Body() user: UpdateUserDto) {
-    return this.userService.update(id, user);
+    return this.updateUserUseCase.execute(id, user);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string, @Req() req: IReq) {
     const user = req.user;
 
-    return this.userService.remove(id, user.id);
+    return this.deleteUserUseCase.execute(id, user.id);
   }
 }
