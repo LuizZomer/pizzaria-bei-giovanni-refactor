@@ -27,6 +27,7 @@ export interface UpdateUserData {
   function?: string;
   workload?: string;
   status?: boolean;
+  lastAccess?: Date;
 }
 
 export interface IUserRepository {

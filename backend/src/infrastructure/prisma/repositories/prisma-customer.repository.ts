@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { PrismaService } from '../../../prisma/prisma.service';
+import { PrismaService } from '../prisma.service';
 import {
   ICustomerRepository,
+  CreateCustomerData,
   FindAllCustomersParams,
   UpdateCustomerData,
 } from '../../../domain/repositories/customer.repository.interface';
@@ -11,6 +12,12 @@ import { Customer } from '../../../domain/entities/customer.entity';
 @Injectable()
 export class PrismaCustomerRepository implements ICustomerRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  async create(data: CreateCustomerData): Promise<void> {
+    await this.prisma.customer.create({
+      data: { ...data, loyalty_points: data.loyalty_points ?? 0 },
+    });
+  }
 
   async findAll(
     params: FindAllCustomersParams,

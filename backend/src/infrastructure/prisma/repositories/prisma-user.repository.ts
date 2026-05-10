@@ -6,7 +6,7 @@ import {
   UpdateUserData,
 } from '../../../domain/repositories/user.repository.interface';
 import { User } from '../../../domain/entities/user.entity';
-import { PrismaService } from '../../../prisma/prisma.service';
+import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class PrismaUserRepository implements IUserRepository {

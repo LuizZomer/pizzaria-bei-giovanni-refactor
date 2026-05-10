@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { Role } from '../src/enums/role.enum';
+import { Role } from '../src/shared/enums/role.enum';
 
 const prisma = new PrismaClient();
 
