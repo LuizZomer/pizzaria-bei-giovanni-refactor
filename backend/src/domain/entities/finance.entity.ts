@@ -8,6 +8,7 @@ export class Finance {
   revenueId?: string;
   userId?: string;
   createdAt: Date;
+  fullName?: string;
 
   isOverdue(): boolean {
     return !this.status && this.dueDate < new Date();

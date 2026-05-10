@@ -2,7 +2,7 @@ export class Customer {
   id: string;
   fullName: string;
   email: string;
-  password: string;
+  password?: string;
   loyalty_points: number;
   status: boolean;
   createdAt: Date;
