@@ -2,7 +2,7 @@ export class User {
   id: string;
   fullName: string;
   username: string;
-  password: string;
+  password?: string;
   role: string;
   idnr: string;
   function?: string;
