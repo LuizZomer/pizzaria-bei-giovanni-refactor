@@ -4,4 +4,5 @@ export class OrderItem {
   menuId: string;
   quantity: number;
   type: string;
+  menuValue?: number;
 }

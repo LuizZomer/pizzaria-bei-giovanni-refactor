@@ -1,21 +1,15 @@
 import { Contact } from '../entities/contact.entity';
 
 export interface CreateContactData {
-  name: string;
-  email?: string;
-  phone?: string;
   type: string;
-  message?: string;
-  status?: boolean;
+  value: string;
+  customerId: string;
 }
 
 export interface UpdateContactData {
-  name?: string;
-  email?: string;
-  phone?: string;
   type?: string;
-  message?: string;
-  status?: boolean;
+  value?: string;
+  customerId?: string;
 }
 
 export interface IContactRepository {

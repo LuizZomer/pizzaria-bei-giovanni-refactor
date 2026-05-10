@@ -11,19 +11,29 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { FinanceService } from './finance.service';
 import { AuthGuard } from 'src/guards/authUser.guard';
 import { RoleGuard } from 'src/guards/role.guard';
 import { Roles } from 'src/decorators/role.decorator';
 import { Role } from 'src/enums/role.enum';
 import { CreateFinanceDTO } from './dto/create-payable-account.dto copy';
 import { UpdateFinanceDTO } from './dto/update-payable-account.dto copy 2';
+import { FindAllFinanceUseCase } from 'src/application/use-cases/finance/find-all-finance.use-case';
+import { CreateFinanceUseCase } from 'src/application/use-cases/finance/create-finance.use-case';
+import { UpdateFinanceUseCase } from 'src/application/use-cases/finance/update-finance.use-case';
+import { DeleteFinanceUseCase } from 'src/application/use-cases/finance/delete-finance.use-case';
+import { GeneralIncomeCalcUseCase } from 'src/application/use-cases/finance/general-income-calc.use-case';
 
 @Roles(Role.ADMIN, Role.FINANCIAL)
 @UseGuards(AuthGuard, RoleGuard)
 @Controller('finance')
 export class FinanceController {
-  constructor(private readonly financesService: FinanceService) {}
+  constructor(
+    private readonly findAllFinanceUseCase: FindAllFinanceUseCase,
+    private readonly createFinanceUseCase: CreateFinanceUseCase,
+    private readonly updateFinanceUseCase: UpdateFinanceUseCase,
+    private readonly deleteFinanceUseCase: DeleteFinanceUseCase,
+    private readonly generalIncomeCalcUseCase: GeneralIncomeCalcUseCase,
+  ) {}
 
   @Get()
   async findAll(
@@ -34,7 +44,7 @@ export class FinanceController {
     @Query('finalDate') finalDate: string,
     @Query('initialDate') initialDate: string,
   ) {
-    return this.financesService.findAllFinance({
+    return this.findAllFinanceUseCase.execute({
       page,
       take,
       status,
@@ -49,14 +59,13 @@ export class FinanceController {
     @Query('finalDate') finalDate: string,
     @Query('initialDate') initialDate: string,
   ) {
-    return this.financesService.generalIncomeCalc({ finalDate, initialDate });
+    return this.generalIncomeCalcUseCase.execute({ finalDate, initialDate });
   }
 
   @Post()
   async create(@Req() req: any, @Body() finance: CreateFinanceDTO) {
     const userId = req.user.id;
-
-    return this.financesService.createFinance(finance, userId);
+    return this.createFinanceUseCase.execute(finance, userId);
   }
 
   @Patch(':financeId')
@@ -66,16 +75,11 @@ export class FinanceController {
     @Body() finance: UpdateFinanceDTO,
   ) {
     const userId = req.user.id;
-
-    return this.financesService.updateFinance({
-      finance,
-      id: financeId,
-      userId,
-    });
+    return this.updateFinanceUseCase.execute(financeId, finance, userId);
   }
 
   @Delete(':financeId')
   async delete(@Param('financeId') id: string) {
-    return this.financesService.delete(id);
+    return this.deleteFinanceUseCase.execute(id);
   }
 }
