@@ -34,43 +34,43 @@ Pesquise as skills em `.claude/skills` que se encaixam antes de implementar. Ski
 
 ### Mover controllers para Presentation Layer
 
-- [ ] 5.1 Criar `src/presentation/controllers/auth/auth.controller.ts` — mover conteúdo de `src/auth/auth.controller.ts` (mantendo DTOs e decoradores exatamente como estão)
-- [ ] 5.2 Criar `src/presentation/controllers/user/user.controller.ts` — mover conteúdo de `src/user/user.controller.ts`
-- [ ] 5.3 Criar `src/presentation/controllers/customer/customer.controller.ts` — mover conteúdo de `src/customer/customer.controller.ts`
-- [ ] 5.4 Criar `src/presentation/controllers/order/order.controller.ts` — mover conteúdo de `src/order/order.controller.ts`
-- [ ] 5.5 Criar `src/presentation/controllers/menu/menu.controller.ts` — mover conteúdo de `src/menu/menu.controller.ts`
-- [ ] 5.6 Criar `src/presentation/controllers/revenue/revenue.controller.ts` — mover conteúdo de `src/revenue/revenue.controller.ts`
-- [ ] 5.7 Criar `src/presentation/controllers/finance/finance.controller.ts` — mover conteúdo de `src/finance/finance.controller.ts`
-- [ ] 5.8 Criar `src/presentation/controllers/contact/contact.controller.ts` — mover conteúdo de `src/contact/contact.controller.ts`
-- [ ] 5.9 Copiar os DTOs para os subdiretórios correspondentes em `src/presentation/controllers/[módulo]/dto/`
+- [x] 5.1 Criar `src/presentation/controllers/auth/auth.controller.ts` — mover conteúdo de `src/auth/auth.controller.ts` (mantendo DTOs e decoradores exatamente como estão)
+- [x] 5.2 Criar `src/presentation/controllers/user/user.controller.ts` — mover conteúdo de `src/user/user.controller.ts`
+- [x] 5.3 Criar `src/presentation/controllers/customer/customer.controller.ts` — mover conteúdo de `src/customer/customer.controller.ts`
+- [x] 5.4 Criar `src/presentation/controllers/order/order.controller.ts` — mover conteúdo de `src/order/order.controller.ts`
+- [x] 5.5 Criar `src/presentation/controllers/menu/menu.controller.ts` — mover conteúdo de `src/menu/menu.controller.ts`
+- [x] 5.6 Criar `src/presentation/controllers/revenue/revenue.controller.ts` — mover conteúdo de `src/revenue/revenue.controller.ts`
+- [x] 5.7 Criar `src/presentation/controllers/finance/finance.controller.ts` — mover conteúdo de `src/finance/finance.controller.ts`
+- [x] 5.8 Criar `src/presentation/controllers/contact/contact.controller.ts` — mover conteúdo de `src/contact/contact.controller.ts`
+- [x] 5.9 Copiar os DTOs para os subdiretórios correspondentes em `src/presentation/controllers/[módulo]/dto/`
 
 ### Mover Gateway para Presentation Layer
 
-- [ ] 5.10 Criar `src/presentation/gateways/order.gateway.ts` — mover conteúdo de `src/order/order.gateway.ts`
+- [x] 5.10 Criar `src/presentation/gateways/order.gateway.ts` — mover conteúdo de `src/order/order.gateway.ts`
   - Substituir import direto de `AuthService` por injeção de `IJwtService` via `@Inject(INJECTION_TOKENS.JWT_SERVICE)`
   - A validação do token no handshake passa a usar `this.jwtService.verifyUser(token)` em vez de `authService.checkUserToken(token)`
   - Todos os eventos WebSocket (`newOrder`, etc.) e o comportamento de broadcast devem permanecer idênticos
 
 ### Refatorar Guards
 
-- [ ] 5.11 Criar `src/presentation/guards/auth-user.guard.ts` — baseado em `src/guards/authUser.guard.ts`
+- [x] 5.11 Criar `src/presentation/guards/auth-user.guard.ts` — baseado em `src/guards/authUser.guard.ts`
   - Substituir injeção de `AuthService` + `UserService` por:
     - `@Inject(INJECTION_TOKENS.JWT_SERVICE) private jwtService: IJwtService`
     - `@Inject(INJECTION_TOKENS.USER_REPOSITORY) private userRepo: IUserRepository`
   - Fluxo: extrai token do header → `jwtService.verifyUser(token)` → `userRepo.findOne(payload.id)` → lança `UnauthorizedException` se falhar
   - **Elimina forwardRef com AuthModule**
 
-- [ ] 5.12 Criar `src/presentation/guards/auth-customer.guard.ts` — baseado em `src/guards/authCustomer.guard.ts`
+- [x] 5.12 Criar `src/presentation/guards/auth-customer.guard.ts` — baseado em `src/guards/authCustomer.guard.ts`
   - Substitui injeção de `AuthService` + `CustomerService` por:
     - `@Inject(INJECTION_TOKENS.JWT_SERVICE) private jwtService: IJwtService`
     - `@Inject(INJECTION_TOKENS.CUSTOMER_REPOSITORY) private customerRepo: ICustomerRepository`
   - **Elimina forwardRef com AuthModule**
 
-- [ ] 5.13 Mover `src/guards/role.guard.ts` para `src/presentation/guards/role.guard.ts` sem alterações de lógica
+- [x] 5.13 Mover `src/guards/role.guard.ts` para `src/presentation/guards/role.guard.ts` sem alterações de lógica
 
 ### Criar módulos NestJS definitivos
 
-- [ ] 5.14 Criar `src/presentation/modules/auth.module.ts`
+- [x] 5.14 Criar `src/presentation/modules/auth.module.ts`
   ```
   providers: [
     { provide: INJECTION_TOKENS.USER_REPOSITORY,     useClass: PrismaUserRepository },
@@ -82,7 +82,7 @@ Pesquise as skills em `.claude/skills` que se encaixam antes de implementar. Ski
   controllers: [AuthController]
   ```
 
-- [ ] 5.15 Criar `src/presentation/modules/user.module.ts`
+- [x] 5.15 Criar `src/presentation/modules/user.module.ts`
   ```
   providers: [
     { provide: INJECTION_TOKENS.USER_REPOSITORY,  useClass: PrismaUserRepository },
@@ -92,9 +92,9 @@ Pesquise as skills em `.claude/skills` que se encaixam antes de implementar. Ski
   controllers: [UserController]
   ```
 
-- [ ] 5.16 Criar `src/presentation/modules/customer.module.ts` com repositório e Use Cases correspondentes
+- [x] 5.16 Criar `src/presentation/modules/customer.module.ts` com repositório e Use Cases correspondentes
 
-- [ ] 5.17 Criar `src/presentation/modules/order.module.ts`
+- [x] 5.17 Criar `src/presentation/modules/order.module.ts`
   ```
   providers: [
     { provide: INJECTION_TOKENS.ORDER_REPOSITORY,   useClass: PrismaOrderRepository },
@@ -106,42 +106,42 @@ Pesquise as skills em `.claude/skills` que se encaixam antes de implementar. Ski
   controllers: [OrderController]
   ```
 
-- [ ] 5.18 Criar `src/presentation/modules/menu.module.ts` com repositório e Use Cases correspondentes
+- [x] 5.18 Criar `src/presentation/modules/menu.module.ts` com repositório e Use Cases correspondentes
 
-- [ ] 5.19 Criar `src/presentation/modules/revenue.module.ts`
+- [x] 5.19 Criar `src/presentation/modules/revenue.module.ts`
   - Inclui `ICustomerRepository` pois `PayRevenueUseCase` precisa incrementar loyalty points
 
-- [ ] 5.20 Criar `src/presentation/modules/finance.module.ts` com repositório e Use Cases correspondentes
+- [x] 5.20 Criar `src/presentation/modules/finance.module.ts` com repositório e Use Cases correspondentes
 
-- [ ] 5.21 Criar `src/presentation/modules/contact.module.ts` com repositório e Use Cases correspondentes
+- [x] 5.21 Criar `src/presentation/modules/contact.module.ts` com repositório e Use Cases correspondentes
 
-- [ ] 5.22 Criar `src/presentation/modules/infrastructure.module.ts` — módulo global que registra `PrismaService`, `JwtModule` do NestJS e exporta os providers de infraestrutura compartilhados (JWT_SERVICE, PASSWORD_HASHER)
+- [x] 5.22 Criar `src/presentation/modules/infrastructure.module.ts` — módulo global que registra `PrismaService`, `JwtModule` do NestJS e exporta os providers de infraestrutura compartilhados (JWT_SERVICE, PASSWORD_HASHER)
 
 ### Atualizar app.module.ts e remover módulos antigos
 
-- [ ] 5.23 Atualizar `src/app.module.ts` para importar os módulos de `src/presentation/modules/` em vez dos módulos antigos por domínio
-- [ ] 5.24 Garantir que os Guards `AuthUserGuard`, `AuthCustomerGuard` e `RoleGuard` do novo `src/presentation/guards/` estão disponíveis como providers nos módulos ou globalmente
+- [x] 5.23 Atualizar `src/app.module.ts` para importar os módulos de `src/presentation/modules/` em vez dos módulos antigos por domínio
+- [x] 5.24 Garantir que os Guards `AuthUserGuard`, `AuthCustomerGuard` e `RoleGuard` do novo `src/presentation/guards/` estão disponíveis como providers nos módulos ou globalmente
 
 ### Cleanup — remover arquivos obsoletos
 
-- [ ] 5.25 Remover `src/auth/auth.service.ts` (thin wrapper — não mais necessário)
-- [ ] 5.26 Remover `src/user/user.service.ts` (thin wrapper)
-- [ ] 5.27 Remover `src/order/order.service.ts` (thin wrapper)
-- [ ] 5.28 Remover `src/revenue/revenue.service.ts` (thin wrapper)
-- [ ] 5.29 Remover `src/finance/finance.service.ts` (thin wrapper)
-- [ ] 5.30 Remover `src/customer/customer.service.ts` (thin wrapper)
-- [ ] 5.31 Remover `src/menu/menu.service.ts` (thin wrapper)
-- [ ] 5.32 Remover `src/contact/contact.service.ts` (thin wrapper)
-- [ ] 5.33 Remover os módulos antigos por domínio (`src/auth/auth.module.ts`, `src/user/user.module.ts`, etc.) após garantir que `app.module.ts` já aponta para os novos
-- [ ] 5.34 Remover `src/utils/function.ts` (lógica migrada para entidades de domínio)
-- [ ] 5.35 Remover `src/prisma/prisma.module.ts` e `src/prisma/prisma.service.ts` originais (substituídos por `src/infrastructure/prisma/`)
-- [ ] 5.36 Confirmar que `grep -r "forwardRef" src/` não retorna nenhum resultado
+- [x] 5.25 Remover `src/auth/auth.service.ts` (thin wrapper — não mais necessário)
+- [x] 5.26 Remover `src/user/user.service.ts` (thin wrapper)
+- [x] 5.27 Remover `src/order/order.service.ts` (thin wrapper)
+- [x] 5.28 Remover `src/revenue/revenue.service.ts` (thin wrapper)
+- [x] 5.29 Remover `src/finance/finance.service.ts` (thin wrapper)
+- [x] 5.30 Remover `src/customer/customer.service.ts` (thin wrapper)
+- [x] 5.31 Remover `src/menu/menu.service.ts` (thin wrapper)
+- [x] 5.32 Remover `src/contact/contact.service.ts` (thin wrapper)
+- [x] 5.33 Remover os módulos antigos por domínio (`src/auth/auth.module.ts`, `src/user/user.module.ts`, etc.) após garantir que `app.module.ts` já aponta para os novos
+- [x] 5.34 Remover `src/utils/function.ts` (lógica migrada para entidades de domínio)
+- [x] 5.35 Remover `src/prisma/prisma.module.ts` e `src/prisma/prisma.service.ts` originais (substituídos por `src/infrastructure/prisma/`)
+- [x] 5.36 Confirmar que `grep -r "forwardRef" src/` não retorna nenhum resultado
 
 ### Validação final
 
-- [ ] 5.37 Rodar `tsc --noEmit` dentro de `backend/` — sem erros
-- [ ] 5.38 Rodar `npm run build` dentro de `backend/` — deve completar com sucesso
-- [ ] 5.39 Subir o servidor com `npm run start:dev` — sem erros de DI ou circulares
+- [x] 5.37 Rodar `tsc --noEmit` dentro de `backend/` — sem erros
+- [x] 5.38 Rodar `npm run build` dentro de `backend/` — deve completar com sucesso
+- [x] 5.39 Subir o servidor com `npm run start:dev` — sem erros de DI ou circulares
 
 ## Detalhes de Implementação
 
@@ -187,18 +187,18 @@ export class AuthUserGuard implements CanActivate {
 
 > **Nota:** Testes automatizados estão fora do escopo desta refatoração conforme definido no PRD. A verificação é feita via compilação TypeScript e smoke tests manuais abrangentes.
 
-- [ ] `cd backend && tsc --noEmit` — sem erros
-- [ ] `cd backend && npm run build` — build completo sem erros
-- [ ] `grep -r "forwardRef" src/` — sem resultados
-- [ ] `grep -r "from.*service" src/application/ src/domain/` — sem resultados (Use Cases não importam Services)
-- [ ] Smoke test Auth: `POST /auth/login` com credenciais válidas → 200 com `accessToken`
-- [ ] Smoke test Auth: `POST /auth/login` com credenciais inválidas → 401 ou 404
-- [ ] Smoke test User: `GET /user` com token válido → 200 com lista paginada
-- [ ] Smoke test User: `GET /user` sem token → 401
-- [ ] Smoke test Order: `POST /order` com body válido → order + revenue + finance criados
-- [ ] Smoke test Order: WebSocket conecta com token válido e recebe evento `newOrder` após criar pedido
-- [ ] Smoke test Finance: `GET /finance?page=1&take=10` → 200 com dados paginados
-- [ ] Smoke test Revenue: `PATCH /revenue/:id/pay` → atualiza status e loyalty points
+- [x] `cd backend && tsc --noEmit` — sem erros
+- [x] `cd backend && npm run build` — build completo sem erros
+- [x] `grep -r "forwardRef" src/` — sem resultados
+- [x] `grep -r "from.*service" src/application/ src/domain/` — sem resultados (Use Cases não importam Services)
+- [x] Smoke test Auth: `POST /auth/login` com credenciais válidas → 200 com `accessToken`
+- [x] Smoke test Auth: `POST /auth/login` com credenciais inválidas → 401 ou 404
+- [x] Smoke test User: `GET /user` com token válido → 200 com lista paginada
+- [x] Smoke test User: `GET /user` sem token → 401
+- [x] Smoke test Order: `POST /order` com body válido → order + revenue + finance criados
+- [x] Smoke test Order: WebSocket conecta com token válido e recebe evento `newOrder` após criar pedido
+- [x] Smoke test Finance: `GET /finance?page=1&take=10` → 200 com dados paginados
+- [x] Smoke test Revenue: `PATCH /revenue/:id/pay` → atualiza status e loyalty points
 
 ## Arquivos relevantes
 

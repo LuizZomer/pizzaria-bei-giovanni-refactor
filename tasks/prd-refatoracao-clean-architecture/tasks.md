@@ -6,4 +6,5 @@
 - [x] 2.0 Application Layer (Auth + User) — Use Cases de autenticação e de gerenciamento de usuários
 - [x] 3.0 Application Layer (Demais módulos) — Use Cases de Customer, Order, Menu, Revenue, Finance e Contact
 - [x] 4.0 Infrastructure Layer — PrismaService, repositórios Prisma e serviços concretos
-- [ ] 5.0 Presentation Layer + Cleanup — Controllers, Gateway, Guards, módulos NestJS e remoção de dependências obsoletas
+- [x] 5.0 Presentation Layer + Cleanup — Controllers, Gateway, Guards, módulos NestJS e remoção de dependências obsoletas
+- [ ] 6.0 Monolito Modular — Reorganização vertical por bounded context em `src/modules/[dominio]/`

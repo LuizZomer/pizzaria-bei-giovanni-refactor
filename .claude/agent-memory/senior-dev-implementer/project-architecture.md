@@ -4,32 +4,44 @@ description: Clean architecture structure for PizzariaBeiGiovanni backend - laye
 type: project
 ---
 
-## Backend Architecture (as of Task 3.0 completion)
+## Backend Architecture (Task 5 / Final state)
 
 ### Layer structure under `backend/src/`:
 - `domain/` — Entities + repository interfaces (pure TypeScript, no framework deps)
 - `application/use-cases/` — One use case per operation, NestJS @Injectable with @Inject tokens
-- `infrastructure/prisma/repositories/` — Prisma implementations of domain repository interfaces
-- `shared/constants/injection-tokens.ts` — Symbol tokens for all repository DI bindings
-- `shared/enums/` — Canonical enum location (enums in `enums/` re-export from `shared/enums/`)
+- `infrastructure/prisma/` — PrismaService + repository implementations of domain interfaces
+- `presentation/` — Guards, controllers, gateways, modules (NestJS HTTP layer)
+- `shared/constants/injection-tokens.ts` — Symbol tokens for all DI bindings
+- `shared/enums/` — Canonical enum location
+- `shared/decorators/` — role.decorator.ts
 
-### Key relationships:
-- `AuthCustomerGuard` injects `CustomerService` and calls `.findOne()` — must remain in CustomerService
-- `OrderGateway` injects `OrderService` and `AuthService` — OrderService is thin wrapper over CreateOrderUseCase
-- `ContactModule` no longer imports CustomerModule — uses PrismaCustomerRepository directly
-- `RevenueModule` no longer imports FinanceModule or CustomerModule — all deps via repositories
-- `FinanceModule` still exports FinanceService for backward compatibility (but service is now thin wrapper)
-- `CustomerModule` still exports CustomerService (needed by AuthCustomerGuard via AuthModule)
+### Presentation layer structure:
+- `presentation/guards/` — AuthUserGuard, AuthCustomerGuard, RoleGuard
+- `presentation/controllers/[module]/` — Controller + `dto/` subdirectory
+- `presentation/gateways/` — OrderGateway
+- `presentation/modules/` — InfrastructureModule (@Global) + 8 feature modules
 
-### Services retained after refactoring:
-- `CustomerService.findOne()` — needed by AuthCustomerGuard
-- `CustomerService.create()` — handles bcrypt, email uniqueness check
-- `CustomerService.switchStatus()` — not covered by use case
-- `CustomerService.updateCustomerInfo()` — not covered by use case
-- `MenuService.switchStatus()` — not covered by use case
+### Module wiring:
+- `InfrastructureModule` is @Global, provides and exports: PrismaService, JWT_SERVICE, PASSWORD_HASHER, USER_REPOSITORY, CUSTOMER_REPOSITORY, AuthUserGuard, AuthCustomerGuard, RoleGuard
+- Feature modules re-declare repository providers they need that aren't in InfrastructureModule (ORDER_REPOSITORY, MENU_REPOSITORY, REVENUE_REPOSITORY, FINANCE_REPOSITORY, CONTACT_REPOSITORY)
+- AuthModule and UserModule both re-declare USER_REPOSITORY and PASSWORD_HASHER because modules declare their own providers
+- AuthModule needs JwtModule.register() even though InfrastructureModule is global — NestJwtService requires JwtService from @nestjs/jwt
 
-### Password hashing location:
-- Customer creation: in CustomerService.create() (not yet in use case)
-- Customer update: in PrismaCustomerRepository.update() (detects if password field present)
+### Guard dependencies (presentation layer):
+- AuthUserGuard: injects JWT_SERVICE (verifyUser) + USER_REPOSITORY (findOne)
+- AuthCustomerGuard: injects JWT_SERVICE (verifyCustomer) + CUSTOMER_REPOSITORY (findOne)
+- RoleGuard: injects Reflector (NestJS global) — no explicit provide needed
 
-**Why:** The guard dependency on CustomerService.findOne() was the key constraint that prevented full removal of CustomerService.
+### Password hashing convention:
+- PrismaCustomerRepository.update() still hashes passwords internally when `password` field is present
+- UpdateCustomerInfoUseCase passes plain password to repo (let repo hash it — no double hashing)
+- All other creation paths: use case hashes via IPasswordHasher, passes hash to repo.create()
+
+### Old files still present (legacy, not loaded by AppModule):
+- `src/auth/dto/` — kept for reference
+- `src/user/dto/` — kept for reference
+- `src/customer/dto/`, `src/menu/dto/`, `src/order/dto/`, `src/finance/dto/`, etc.
+- `src/enums/` — old enums re-exporting from shared/enums
+- `src/decorators/` — old decorator
+
+**Why:** Only .service.ts, .module.ts, .controller.ts, and `src/guards/`, `src/prisma/` were removed. DTOs remain as they don't participate in module wiring.
