@@ -29,31 +29,31 @@ Pesquise as skills em `.claude/skills` que se encaixam antes de implementar. Ski
 
 ### Customer Use Cases
 
-- [ ] 3.1 Criar `src/application/use-cases/customer/find-all-customers.use-case.ts`
+- [x] 3.1 Criar `src/application/use-cases/customer/find-all-customers.use-case.ts`
   - Recebe: `{ page, take, search }`
   - Comportamento: busca customers paginados via `ICustomerRepository.findAll()`
   - Migra lógica de `CustomerService.findAll()`
 
-- [ ] 3.2 Criar `src/application/use-cases/customer/find-one-customer.use-case.ts`
+- [x] 3.2 Criar `src/application/use-cases/customer/find-one-customer.use-case.ts`
   - Recebe: `{ id: string }`
   - Comportamento: busca customer via `ICustomerRepository.findOne()`, lança `NotFoundException` se não encontrado
 
-- [ ] 3.3 Criar `src/application/use-cases/customer/update-customer.use-case.ts`
+- [x] 3.3 Criar `src/application/use-cases/customer/update-customer.use-case.ts`
   - Recebe: `{ id: string, data: UpdateCustomerDto }`
   - Comportamento: verifica existência, atualiza via `ICustomerRepository.update()`
 
-- [ ] 3.4 Criar `src/application/use-cases/customer/delete-customer.use-case.ts`
+- [x] 3.4 Criar `src/application/use-cases/customer/delete-customer.use-case.ts`
   - Recebe: `{ id: string }`
   - Comportamento: verifica existência, deleta via `ICustomerRepository.delete()`
 
-- [ ] 3.5 Criar `src/application/use-cases/customer/increment-loyalty-points.use-case.ts`
+- [x] 3.5 Criar `src/application/use-cases/customer/increment-loyalty-points.use-case.ts`
   - Recebe: `{ id: string, loyalty_points: number }`
   - Comportamento: incrementa pontos via `ICustomerRepository.incrementLoyaltyPoints()`
   - Este Use Case será chamado internamente pelo `PayRevenueUseCase`
 
 ### Order Use Cases
 
-- [ ] 3.6 Criar `src/application/use-cases/order/create-order.use-case.ts` **(crítico)**
+- [x] 3.6 Criar `src/application/use-cases/order/create-order.use-case.ts` **(crítico)**
   - Recebe: `CreateOrderDTO`
   - Injeta: `IOrderRepository`, `IRevenueRepository`, `IFinanceRepository`
   - Comportamento:
@@ -66,35 +66,35 @@ Pesquise as skills em `.claude/skills` que se encaixam antes de implementar. Ski
   - Migra e consolida a lógica de `OrderService.createOrder()` + `RevenueService.createRevenueAccount()` + `FinanceService.createFinance()`
   - **Elimina a dependência circular OrderService → RevenueService → FinanceService**
 
-- [ ] 3.7 Criar `src/application/use-cases/order/find-all-orders.use-case.ts`
+- [x] 3.7 Criar `src/application/use-cases/order/find-all-orders.use-case.ts`
   - Recebe: `{ revenue?: string, sequence?: string }`
   - Comportamento: busca orders com filtros via `IOrderRepository.findAll()`
   - Migra lógica de `OrderService.FindAllOrder()`
 
 ### Menu Use Cases
 
-- [ ] 3.8 Criar `src/application/use-cases/menu/create-menu.use-case.ts`
+- [x] 3.8 Criar `src/application/use-cases/menu/create-menu.use-case.ts`
   - Migra lógica de `MenuService.create()`
 
-- [ ] 3.9 Criar `src/application/use-cases/menu/find-all-menu.use-case.ts`
+- [x] 3.9 Criar `src/application/use-cases/menu/find-all-menu.use-case.ts`
   - Recebe: `{ page, take, search, type }`
   - Migra lógica de `MenuService.findAll()`
 
-- [ ] 3.10 Criar `src/application/use-cases/menu/find-one-menu.use-case.ts`
+- [x] 3.10 Criar `src/application/use-cases/menu/find-one-menu.use-case.ts`
   - Migra lógica de `MenuService.findOne()`
 
-- [ ] 3.11 Criar `src/application/use-cases/menu/update-menu.use-case.ts`
+- [x] 3.11 Criar `src/application/use-cases/menu/update-menu.use-case.ts`
   - Migra lógica de `MenuService.update()`
 
-- [ ] 3.12 Criar `src/application/use-cases/menu/delete-menu.use-case.ts`
+- [x] 3.12 Criar `src/application/use-cases/menu/delete-menu.use-case.ts`
   - Migra lógica de `MenuService.remove()`
 
 ### Revenue Use Cases
 
-- [ ] 3.13 Criar `src/application/use-cases/revenue/find-all-revenue.use-case.ts`
+- [x] 3.13 Criar `src/application/use-cases/revenue/find-all-revenue.use-case.ts`
   - Migra lógica de `RevenueService.findAllRevenue()`
 
-- [ ] 3.14 Criar `src/application/use-cases/revenue/pay-revenue.use-case.ts`
+- [x] 3.14 Criar `src/application/use-cases/revenue/pay-revenue.use-case.ts`
   - Recebe: `{ revenueId: string, orderInfo: { customerId: string | null, items: { type, quantity }[] } }`
   - Comportamento:
     1. Busca status atual do revenue via `IRevenueRepository.findOne()`
@@ -103,41 +103,41 @@ Pesquise as skills em `.claude/skills` que se encaixam antes de implementar. Ski
     4. Se `customerId` presente e customer ativo, chama `IncrementLoyaltyPointsUseCase` ou `ICustomerRepository.incrementLoyaltyPoints()` passando `order.calculateLoyaltyPoints()` como pontos
   - Migra lógica de `RevenueService.payRevenue()` (`revenue.service.ts:62-103`)
 
-- [ ] 3.15 Criar `src/application/use-cases/revenue/delete-revenue.use-case.ts`
+- [x] 3.15 Criar `src/application/use-cases/revenue/delete-revenue.use-case.ts`
   - Migra lógica de `RevenueService.delete()`
 
 ### Finance Use Cases
 
-- [ ] 3.16 Criar `src/application/use-cases/finance/find-all-finance.use-case.ts`
+- [x] 3.16 Criar `src/application/use-cases/finance/find-all-finance.use-case.ts`
   - Recebe: `{ page, take, status, type, initialDate, finalDate }`
   - Comportamento: busca finances paginados, usa `Finance.isOverdue()` para marcar overdue
   - Migra lógica de `FinanceService.findAllFinance()` (`finance.service.ts:29-113`)
 
-- [ ] 3.17 Criar `src/application/use-cases/finance/create-finance.use-case.ts`
+- [x] 3.17 Criar `src/application/use-cases/finance/create-finance.use-case.ts`
   - Migra lógica de `FinanceService.createFinance()`
 
-- [ ] 3.18 Criar `src/application/use-cases/finance/update-finance.use-case.ts`
+- [x] 3.18 Criar `src/application/use-cases/finance/update-finance.use-case.ts`
   - Migra lógica de `FinanceService.updateFinance()`
 
-- [ ] 3.19 Criar `src/application/use-cases/finance/delete-finance.use-case.ts`
+- [x] 3.19 Criar `src/application/use-cases/finance/delete-finance.use-case.ts`
   - Migra lógica de `FinanceService.delete()`
 
-- [ ] 3.20 Criar `src/application/use-cases/finance/general-income-calc.use-case.ts`
+- [x] 3.20 Criar `src/application/use-cases/finance/general-income-calc.use-case.ts`
   - Migra lógica de `FinanceService.generalIncomeCalc()` com `calcIncome()` e `calcIncomeExpected()`
 
 ### Contact Use Cases
 
-- [ ] 3.21 Criar `src/application/use-cases/contact/create-contact.use-case.ts`
-- [ ] 3.22 Criar `src/application/use-cases/contact/find-all-contacts.use-case.ts`
-- [ ] 3.23 Criar `src/application/use-cases/contact/update-contact.use-case.ts`
-- [ ] 3.24 Criar `src/application/use-cases/contact/delete-contact.use-case.ts`
+- [x] 3.21 Criar `src/application/use-cases/contact/create-contact.use-case.ts`
+- [x] 3.22 Criar `src/application/use-cases/contact/find-all-contacts.use-case.ts`
+- [x] 3.23 Criar `src/application/use-cases/contact/update-contact.use-case.ts`
+- [x] 3.24 Criar `src/application/use-cases/contact/delete-contact.use-case.ts`
 
 ### Atualização dos módulos existentes
 
-- [ ] 3.25 Atualizar módulos de cada domínio para registrar os Use Cases como providers
-- [ ] 3.26 Atualizar controllers de cada domínio para injetar Use Cases em vez de Services
-- [ ] 3.27 Converter `order.service.ts`, `revenue.service.ts`, `finance.service.ts`, `customer.service.ts`, `menu.service.ts`, `contact.service.ts` em thin wrappers
-- [ ] 3.28 Rodar `tsc --noEmit` dentro de `backend/` e garantir que compila sem erros
+- [x] 3.25 Atualizar módulos de cada domínio para registrar os Use Cases como providers
+- [x] 3.26 Atualizar controllers de cada domínio para injetar Use Cases em vez de Services
+- [x] 3.27 Converter `order.service.ts`, `revenue.service.ts`, `finance.service.ts`, `customer.service.ts`, `menu.service.ts`, `contact.service.ts` em thin wrappers
+- [x] 3.28 Rodar `tsc --noEmit` dentro de `backend/` e garantir que compila sem erros
 
 ## Detalhes de Implementação
 
@@ -171,7 +171,7 @@ execute(input) →
 
 > **Nota:** Testes automatizados estão fora do escopo desta refatoração conforme definido no PRD. A verificação é feita via compilação TypeScript e smoke test manual.
 
-- [ ] `cd backend && tsc --noEmit` — deve completar sem erros
+- [x] `cd backend && tsc --noEmit` — deve completar sem erros
 - [ ] `npm run start:dev` — servidor deve subir sem avisos de dependência circular
 - [ ] Smoke test: `POST /order` com body válido → order criada, revenue e finance criados na sequência
 - [ ] Smoke test: `POST /order` com `OrderItems: []` → retorna status 400 com mensagem de erro

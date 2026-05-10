@@ -16,7 +16,13 @@ export interface FindAllOrdersParams {
   sequence?: 'asc' | 'desc';
 }
 
+export interface CreateOrderLogData {
+  customerId: string;
+  orderId: string;
+}
+
 export interface IOrderRepository {
   create(data: CreateOrderData): Promise<Order>;
   findAll(params: FindAllOrdersParams): Promise<Order[]>;
+  createLog(data: CreateOrderLogData): Promise<void>;
 }

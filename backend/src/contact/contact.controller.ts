@@ -1,24 +1,30 @@
 import { Controller, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { ContactService } from './contact.service';
 import { CreateContactDto } from './dto/create-contact.dto';
 import { UpdateContactDto } from './dto/update-contact.dto';
+import { CreateContactUseCase } from 'src/application/use-cases/contact/create-contact.use-case';
+import { UpdateContactUseCase } from 'src/application/use-cases/contact/update-contact.use-case';
+import { DeleteContactUseCase } from 'src/application/use-cases/contact/delete-contact.use-case';
 
 @Controller('contact')
 export class ContactController {
-  constructor(private readonly contactService: ContactService) {}
+  constructor(
+    private readonly createContactUseCase: CreateContactUseCase,
+    private readonly updateContactUseCase: UpdateContactUseCase,
+    private readonly deleteContactUseCase: DeleteContactUseCase,
+  ) {}
 
   @Post()
   create(@Body() contact: CreateContactDto) {
-    return this.contactService.create(contact);
+    return this.createContactUseCase.execute(contact);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() contact: UpdateContactDto) {
-    return this.contactService.update(id, contact);
+    return this.updateContactUseCase.execute(id, contact);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.contactService.remove(id);
+    return this.deleteContactUseCase.execute(id);
   }
 }

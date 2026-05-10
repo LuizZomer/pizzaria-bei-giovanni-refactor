@@ -1,24 +1,25 @@
 import { Body, Controller, Delete, Param, Patch } from '@nestjs/common';
-import { RevenueService } from './revenue.service';
+import { PayRevenueUseCase } from 'src/application/use-cases/revenue/pay-revenue.use-case';
+import { DeleteRevenueUseCase } from 'src/application/use-cases/revenue/delete-revenue.use-case';
 import { PayRevenueDTO } from './dto/pay-revenue.dto';
 
 @Controller('revenue')
 export class RevenueController {
-  constructor(private readonly revenueService: RevenueService) {}
+  constructor(
+    private readonly payRevenueUseCase: PayRevenueUseCase,
+    private readonly deleteRevenueUseCase: DeleteRevenueUseCase,
+  ) {}
 
   @Patch(':revenueId')
   update(
     @Param('revenueId') revenueId: string,
     @Body() orderInfo: PayRevenueDTO,
   ) {
-    return this.revenueService.payRevenue({
-      revenueId,
-      orderInfo,
-    });
+    return this.payRevenueUseCase.execute({ revenueId, orderInfo });
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.revenueService.delete(id);
+    return this.deleteRevenueUseCase.execute(id);
   }
 }

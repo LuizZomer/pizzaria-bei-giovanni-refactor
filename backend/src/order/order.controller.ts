@@ -1,16 +1,17 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { OrderService } from './order.service';
-import { IOrderList } from './order.gateway';
+import { FindAllOrdersUseCase } from 'src/application/use-cases/order/find-all-orders.use-case';
 
 @Controller('order')
 export class OrderController {
-  constructor(private readonly orderService: OrderService) {}
+  constructor(
+    private readonly findAllOrdersUseCase: FindAllOrdersUseCase,
+  ) {}
 
   @Get()
   async findAllOrder(
-    @Query('revenue') revenue: IOrderList['revenue'],
-    @Query('sequence') sequence: IOrderList['sequence'],
+    @Query('revenue') revenue: 'true' | 'false',
+    @Query('sequence') sequence: 'asc' | 'desc',
   ) {
-    return this.orderService.FindAllOrder({ revenue, sequence });
+    return this.findAllOrdersUseCase.execute({ revenue, sequence });
   }
 }
