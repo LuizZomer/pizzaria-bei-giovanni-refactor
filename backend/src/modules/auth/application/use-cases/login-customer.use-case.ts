@@ -2,6 +2,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -10,8 +11,12 @@ import { IPasswordHasher } from '../../../../shared/domain/services/password-has
 import { IJwtService } from '../../../../shared/domain/services/jwt.service.interface';
 import { INJECTION_TOKENS } from '../../../../shared/constants/injection-tokens';
 
+const ctx = 'login-customer.use-case';
+
 @Injectable()
 export class LoginCustomerUseCase {
+  private readonly logger = new Logger(ctx);
+
   constructor(
     @Inject(INJECTION_TOKENS.CUSTOMER_REPOSITORY)
     private readonly customerRepo: ICustomerRepository,
@@ -22,6 +27,7 @@ export class LoginCustomerUseCase {
   ) {}
 
   async execute({ email, password }: { email: string; password: string }) {
+    this.logger.log(`Login attempt with payload: ${JSON.stringify({ email })}`);
     const customer = await this.customerRepo.findByEmail(email);
     if (!customer) throw new NotFoundException('E-Mail und/oder Passwort falsch!');
 
